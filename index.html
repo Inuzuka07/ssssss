@@ -1,0 +1,177 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<title>5×5 ◯×ゲーム</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+
+<style>
+
+body{
+font-family:sans-serif;
+text-align:center;
+background:#222;
+color:white;
+}
+
+.board{
+display:grid;
+grid-template-columns:repeat(5,80px);
+grid-template-rows:repeat(5,80px);
+gap:5px;
+justify-content:center;
+margin-top:20px;
+}
+
+.cell{
+background:#444;
+font-size:40px;
+display:flex;
+align-items:center;
+justify-content:center;
+cursor:pointer;
+}
+
+button{
+margin-top:20px;
+padding:10px 20px;
+font-size:18px;
+}
+
+</style>
+</head>
+
+<body>
+
+<h1>5×5 ◯×ゲーム</h1>
+
+<div id="status">○ の番</div>
+
+<div id="board" class="board"></div>
+
+<button onclick="resetGame()">リセット</button>
+
+<script>
+
+const SIZE=5
+const WIN=4
+
+let board=Array(SIZE*SIZE).fill("")
+let current="○"
+let gameOver=false
+
+const boardDiv=document.getElementById("board")
+
+function drawBoard(){
+
+boardDiv.innerHTML=""
+
+board.forEach((cell,i)=>{
+
+const div=document.createElement("div")
+div.className="cell"
+div.textContent=cell
+
+div.onclick=()=>play(i)
+
+boardDiv.appendChild(div)
+
+})
+
+}
+
+function play(i){
+
+if(board[i]!=="" || gameOver)return
+
+board[i]=current
+
+if(checkWin()){
+
+document.getElementById("status").textContent=current+" の勝ち！"
+gameOver=true
+
+}else if(board.every(c=>c!=="")){
+
+document.getElementById("status").textContent="引き分け"
+gameOver=true
+
+}else{
+
+current=current==="○"?"×":"○"
+document.getElementById("status").textContent=current+" の番"
+
+}
+
+drawBoard()
+
+}
+
+function checkWin(){
+
+for(let r=0;r<SIZE;r++){
+for(let c=0;c<SIZE;c++){
+
+let i=r*SIZE+c
+
+if(board[i]!==current)continue
+
+// 横
+if(c<=SIZE-WIN){
+let win=true
+for(let k=0;k<WIN;k++){
+if(board[r*SIZE+c+k]!==current)win=false
+}
+if(win)return true
+}
+
+// 縦
+if(r<=SIZE-WIN){
+let win=true
+for(let k=0;k<WIN;k++){
+if(board[(r+k)*SIZE+c]!==current)win=false
+}
+if(win)return true
+}
+
+// 斜め
+if(r<=SIZE-WIN && c<=SIZE-WIN){
+let win=true
+for(let k=0;k<WIN;k++){
+if(board[(r+k)*SIZE+c+k]!==current)win=false
+}
+if(win)return true
+}
+
+// 逆斜め
+if(r<=SIZE-WIN && c>=WIN-1){
+let win=true
+for(let k=0;k<WIN;k++){
+if(board[(r+k)*SIZE+c-k]!==current)win=false
+}
+if(win)return true
+}
+
+}
+}
+
+return false
+
+}
+
+function resetGame(){
+
+board=Array(SIZE*SIZE).fill("")
+current="○"
+gameOver=false
+document.getElementById("status").textContent="○ の番"
+drawBoard()
+
+}
+
+drawBoard()
+
+</script>
+
+</body>
+</html>
